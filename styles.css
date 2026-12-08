@@ -2,8 +2,8 @@
    INICIO: VARIABLES Y RESETEO GLOBAL
    ========================================= */
 :root {
-    --primary-blue: #3b82f6;
-    --primary-blue-dark: #2563eb;
+    --primary-blue: #4a54e1;
+    --primary-blue-dark: #3b44b8;
     --danger-red: #ef4444;
     --warning-orange: #f59e0b;
     --success-green: #10b981;
@@ -15,23 +15,58 @@
     --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+* { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {
     font-family: var(--font-family);
     background-color: var(--bg-body);
     color: var(--text-dark);
+    padding-bottom: 50px;
 }
 /* =========================================
    FIN: VARIABLES Y RESETEO GLOBAL
    ========================================= */
 
 /* =========================================
-   INICIO: BARRA DE NAVEGACIÓN (TABS)
+   INICIO: HEADER Y BOTÓN DE PRIVACIDAD
+   ========================================= */
+.main-header {
+    background: var(--primary-blue);
+    color: white;
+    padding: 15px 20px;
+    margin-bottom: 20px;
+}
+
+.header-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.main-header h1 { font-size: 20px; display: flex; align-items: center; gap: 10px; }
+
+.btn-outline {
+    background: transparent;
+    border: 1px solid white;
+    color: white;
+    padding: 8px 15px;
+    border-radius: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+}
+
+.btn-outline:hover { background: rgba(255,255,255,0.2); }
+/* =========================================
+   FIN: HEADER Y BOTÓN DE PRIVACIDAD
+   ========================================= */
+
+/* =========================================
+   INICIO: BARRA DE NAVEGACIÓN
    ========================================= */
 .top-nav {
     background: var(--bg-card);
@@ -52,280 +87,150 @@ body {
     display: flex;
     align-items: center;
     gap: 8px;
-    transition: color 0.3s ease;
 }
 
-.nav-item:hover {
-    color: var(--primary-blue);
-}
-
-.nav-item.active {
-    color: var(--primary-blue);
-    border-bottom: 2px solid var(--primary-blue);
-}
+.nav-item.active { color: var(--primary-blue); border-bottom: 2px solid var(--primary-blue); }
 /* =========================================
    FIN: BARRA DE NAVEGACIÓN
    ========================================= */
 
 /* =========================================
-   INICIO: CONTENEDOR Y TARJETAS DE RESUMEN
+   INICIO: CONTENEDOR Y TARJETAS
    ========================================= */
-.container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 15px;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-}
+.container { max-width: 1200px; margin: 0 auto; padding: 0 15px; display: flex; flex-direction: column; gap: 20px; }
 
-.summary-cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 15px;
-}
+.summary-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; }
 
-.card {
-    background: var(--bg-card);
-    border-radius: 8px;
-    padding: 20px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-}
+.card { background: var(--bg-card); border-radius: 8px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
 
-.card-border-blue {
-    border-left: 4px solid var(--primary-blue);
-}
+.card-border-blue { border-left: 4px solid var(--primary-blue); }
 
-.card-title {
-    display: block;
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--text-muted);
-    margin-bottom: 10px;
-}
+.card-title { display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 10px; }
 
-.card-value {
-    font-size: 24px;
-    font-weight: 700;
-}
+.card-value { font-size: 24px; font-weight: 700; }
 
 .text-blue { color: var(--primary-blue); }
 .text-red { color: var(--danger-red); }
+.text-green { color: var(--success-green); }
 /* =========================================
-   FIN: CONTENEDOR Y TARJETAS DE RESUMEN
+   FIN: CONTENEDOR Y TARJETAS
    ========================================= */
 
 /* =========================================
    INICIO: SECCIÓN SUPERÁVIT
    ========================================= */
-.superavit-section {
-    border-top: 3px solid #e5e7eb;
-}
+.superavit-content { display: grid; grid-template-columns: 1fr 2fr; gap: 20px; }
 
-.section-title {
-    font-size: 18px;
-    margin-bottom: 20px;
-    color: var(--primary-blue-dark);
-}
+.section-title { font-size: 18px; margin-bottom: 20px; color: var(--primary-blue-dark); display: flex; align-items: center; gap: 10px; }
 
-.superavit-content {
-    display: grid;
-    grid-template-columns: 1fr 2fr;
-    gap: 20px;
-}
-
-.superavit-controls select {
+.form-control {
     width: 100%;
     padding: 10px;
     border: 1px solid var(--border-color);
     border-radius: 5px;
-    margin-top: 10px;
-    margin-bottom: 30px;
+    margin-top: 5px;
+    font-family: var(--font-family);
 }
 
-.superavit-result {
-    text-align: center;
-}
+.superavit-result { text-align: center; margin-top: 20px; }
+.superavit-result h3 { font-size: 32px; margin-bottom: 10px; }
 
-.badge-green {
-    background: #d1fae5;
-    color: #065f46;
-    padding: 4px 10px;
-    border-radius: 12px;
-    font-size: 12px;
-    font-weight: bold;
-}
+.badge-green { background: #d1fae5; color: #065f46; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; }
 
-.detail-box {
-    background: var(--bg-body);
-    padding: 15px;
-    border-radius: 8px;
-    text-align: center;
-    font-size: 13px;
-    font-weight: 600;
-}
+.detail-box { background: var(--bg-body); padding: 15px; border-radius: 8px; text-align: center; font-size: 13px; font-weight: 600; }
+.bg-light-blue { background: #eff6ff; margin-bottom: 15px; border-left: 4px solid var(--primary-blue); }
+.detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
 
-.bg-light-blue {
-    background: #eff6ff;
-    margin-bottom: 15px;
-    border-left: 4px solid var(--primary-blue);
-}
-
-.detail-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-bottom: 15px;
-}
-
-.alert-box {
-    padding: 15px;
-    border-radius: 8px;
-    font-size: 14px;
-}
-
-.bg-light-green {
-    background: #ecfdf5;
-    border-left: 4px solid var(--success-green);
-}
+.alert-box { padding: 15px; border-radius: 8px; font-size: 14px; }
+.bg-light-green { background: #ecfdf5; border-left: 4px solid var(--success-green); }
 /* =========================================
    FIN: SECCIÓN SUPERÁVIT
    ========================================= */
 
 /* =========================================
-   INICIO: TABLA DE TRANSACCIONES
+   INICIO: GRÁFICOS
    ========================================= */
-.transactions-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 15px;
-    margin-bottom: 20px;
-}
+.charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+/* =========================================
+   FIN: GRÁFICOS
+   ========================================= */
 
-.action-buttons {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-}
+/* =========================================
+   INICIO: TABLAS
+   ========================================= */
+.transactions-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 20px; }
+.action-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
 
-.btn {
-    padding: 8px 16px;
-    border: none;
-    border-radius: 20px;
-    color: white;
-    font-weight: 600;
-    font-size: 13px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-}
-
+.btn { padding: 8px 16px; border: none; border-radius: 20px; color: white; font-weight: 600; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 5px; }
 .btn-ingreso { background: #06b6d4; }
 .btn-gasto { background: #ef4444; }
 .btn-pago { background: #f59e0b; }
 .btn-deuda { background: #6366f1; }
 
-.table-responsive {
-    overflow-x: auto;
-}
+.table-responsive { overflow-x: auto; }
 
-.transactions-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
-}
+.transactions-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.transactions-table th { background: var(--primary-blue); color: white; padding: 12px; text-align: left; }
+.transactions-table td { padding: 12px; border-bottom: 1px solid var(--border-color); }
 
-.transactions-table th {
-    background: var(--primary-blue);
-    color: white;
-    padding: 12px;
-    text-align: left;
-}
+.badge-ingreso { background: #cffafe; color: #0e7490; padding: 4px 8px; border-radius: 12px; font-weight: bold; font-size: 11px; }
+.badge-gasto { background: #fee2e2; color: #b91c1c; padding: 4px 8px; border-radius: 12px; font-weight: bold; font-size: 11px; }
 
-.transactions-table td {
-    padding: 12px;
-    border-bottom: 1px solid var(--border-color);
-}
-
-/* Estilos de los Badges de Tipo */
-.badge-ingreso {
-    background: #cffafe;
-    color: #0e7490;
-    padding: 4px 8px;
-    border-radius: 12px;
-    font-weight: bold;
-    font-size: 11px;
-}
-
-.badge-gasto {
-    background: #fee2e2;
-    color: #b91c1c;
-    padding: 4px 8px;
-    border-radius: 12px;
-    font-weight: bold;
-    font-size: 11px;
-}
-
-/* Acciones de la tabla (Botones Editar/Borrar) */
-.action-icon {
-    padding: 6px;
-    border-radius: 50%;
-    color: white;
-    border: none;
-    cursor: pointer;
-    font-size: 12px;
-    margin-right: 5px;
-}
-
+.action-icon { padding: 6px; border-radius: 50%; color: white; border: none; cursor: pointer; font-size: 12px; margin-right: 5px; }
 .btn-edit { background: var(--primary-blue); }
 .btn-delete { background: var(--danger-red); }
 /* =========================================
-   FIN: TABLA DE TRANSACCIONES
+   FIN: TABLAS
    ========================================= */
 
 /* =========================================
-   INICIO: PAGINACIÓN
+   INICIO: MODALES Y ALERTAS
    ========================================= */
-.pagination {
-    display: flex;
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5);
+    display: none; /* Oculto por defecto */
     justify-content: center;
-    gap: 5px;
-    margin-top: 20px;
-    flex-wrap: wrap;
+    align-items: center;
+    z-index: 1000;
+    animation: fadeIn 0.3s ease;
 }
 
-.page-btn {
-    padding: 8px 12px;
-    border: 1px solid var(--border-color);
+.modal-overlay.active { display: flex; }
+
+.modal-content {
     background: white;
-    border-radius: 5px;
-    cursor: pointer;
+    border-radius: 10px;
+    width: 90%;
+    max-width: 600px;
+    padding: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    animation: slideUp 0.3s ease;
 }
 
-.page-btn.active {
-    background: var(--primary-blue);
-    color: white;
-    border-color: var(--primary-blue);
-}
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+.close-btn { background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-muted); }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+.form-group { margin-bottom: 15px; }
+.form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+
+.modal-footer { display: flex; justify-content: flex-end; margin-top: 20px; padding-top: 15px; border-top: 1px solid var(--border-color); }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 /* =========================================
-   FIN: PAGINACIÓN
+   FIN: MODALES Y ALERTAS
    ========================================= */
 
 /* =========================================
-   INICIO: MEDIA QUERIES (RESPONSIVO)
+   INICIO: RESPONSIVO
    ========================================= */
 @media (max-width: 768px) {
-    .superavit-content {
-        grid-template-columns: 1fr;
-    }
-    .transactions-header {
-        flex-direction: column;
-        align-items: flex-start;
-    }
+    .superavit-content, .charts-grid, .form-row { grid-template-columns: 1fr; }
+    .header-content { flex-direction: column; gap: 10px; text-align: center; }
 }
 /* =========================================
-   FIN: MEDIA QUERIES
+   FIN: RESPONSIVO
    ========================================= */
