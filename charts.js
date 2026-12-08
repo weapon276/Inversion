@@ -1,93 +1,75 @@
 // =========================================
-// INICIO: CONFIGURACIÓN DE HIGHCHARTS - TEMA OSCURO
+// INICIO: CONFIGURACIÓN DE HIGHCHARTS
 // =========================================
-document.addEventListener('DOMContentLoaded', () => {
-    
-    // 1. Gráfico de Distribución de Gastos (Pastel)
-    Highcharts.chart('chart-pie', {
-        chart: {
-            type: 'pie',
-            backgroundColor: '#1a1a1a', // Fondo oscuro
-            style: { fontFamily: 'Segoe UI' }
-        },
-        title: {
-            text: 'Distribución de Gastos - Todos los meses',
-            style: { color: '#ffffff' }
-        },
-        tooltip: {
-            pointFormat: '{series.name}: <b>{point.percentage:.1f}%</b>'
-        },
-        accessibility: { point: { valueSuffix: '%' } },
+let pieChart, lineChart;
+
+function initCharts() {
+    // Gráfico de Pastel
+    pieChart = Highcharts.chart('chart-pie', {
+        chart: { type: 'pie', backgroundColor: 'transparent' },
+        title: { text: 'Distribución de Gastos' },
+        tooltip: { pointFormat: '{series.name}: <b>{point.percentage:.1f}%</b>' },
         plotOptions: {
             pie: {
                 allowPointSelect: true,
                 cursor: 'pointer',
-                dataLabels: {
-                    enabled: true,
-                    format: '<b>{point.name}</b>: ${point.y}',
-                    style: { color: '#ffffff', textOutline: 'none' }
-                }
+                dataLabels: { enabled: true, format: '<b>{point.name}</b>: ${point.y}' }
             }
         },
-        series: [{
-            name: 'Gastos',
-            colorByPoint: true,
-            data: [
-                { name: 'Deudas', y: 31964, color: '#3b82f6' },
-                { name: 'Servicios', y: 2856, color: '#f59e0b' },
-                { name: 'Otros', y: 10602, color: '#ef4444' },
-                { name: 'Transporte', y: 17932, color: '#8b5cf6' },
-                { name: 'Alimentación', y: 26299, color: '#10b981' },
-                { name: 'Variables', y: 6472, color: '#06b6d4' },
-                { name: 'Educación', y: 12010, color: '#eab308' },
-                { name: 'Vivienda', y: 31200, color: '#f43f5e' },
-                { name: 'Gastos Prescindibles', y: 32262, color: '#64748b' },
-                { name: 'Salud', y: 5006, color: '#d946ef' }
-            ]
-        }]
+        series: [{ name: 'Gastos', colorByPoint: true, data: [] }]
     });
 
-    // 2. Gráfico de Flujo Mensual (Líneas)
-    Highcharts.chart('chart-line', {
-        chart: {
-            type: 'line',
-            backgroundColor: '#1a1a1a', // Fondo oscuro
-            style: { fontFamily: 'Segoe UI' }
-        },
-        title: {
-            text: 'Flujo Mensual',
-            style: { color: '#ffffff' }
-        },
-        xAxis: {
-            categories: ['2025-06', '2025-08', '2025-10', '2025-12', '2026-02', '2026-04', '2026-06', '2026-08', '2026-10'],
-            labels: { style: { color: '#a0aec0' } },
-            lineColor: '#333'
-        },
-        yAxis: {
-            title: { text: 'Monto ($)', style: { color: '#a0aec0' } },
-            labels: { style: { color: '#a0aec0' } },
-            gridLineColor: '#333'
-        },
-        legend: {
-            itemStyle: { color: '#ffffff' }
-        },
-        plotOptions: {
-            line: {
-                dataLabels: { enabled: false },
-                enableMouseTracking: true
-            }
-        },
-        series: [{
-            name: 'Ingresos',
-            color: '#06b6d4', // Cyan
-            data: [4000, 8000, 12000, 18000, 9000, 10000, 14000, 12000, 10000]
-        }, {
-            name: 'Gastos',
-            color: '#ef4444', // Rojo
-            data: [1000, 3000, 4000, 12000, 15000, 16000, 8000, 18000, 15000]
-        }]
+    // Gráfico de Líneas
+    lineChart = Highcharts.chart('chart-line', {
+        chart: { type: 'line', backgroundColor: 'transparent' },
+        title: { text: 'Flujo Mensual' },
+        xAxis: { categories: [] },
+        yAxis: { title: { text: 'Monto ($)' } },
+        series: [
+            { name: 'Ingresos', data: [], color: '#06b6d4' },
+            { name: 'Gastos', data: [], color: '#ef4444' }
+        ]
     });
-});
+
+    updateCharts();
+}
+
+function updateCharts() {
+    const data = getTransacciones();
+    
+    // --- Actualizar Gráfico de Pastel (Gastos por Categoría) ---
+    const gastosPorCategoria = {};
+    data.filter(tx => tx.tipo === 'GASTO').forEach(tx => {
+        gastosPorCategoria[tx.categoria] = (gastosPorCategoria[tx.categoria] || 0) + tx.monto;
+    });
+    
+    const pieData = Object.keys(gastosPorCategoria).map(cat => ({
+        name: cat,
+        y: gastosPorCategoria[cat]
+    }));
+    
+    pieChart.series[0].setData(pieData);
+
+    // --- Actualizar Gráfico de Líneas (Flujo por Mes) ---
+    const flujoMensual = {};
+    data.forEach(tx => {
+        const mes = tx.fecha.substring(0, 7); // YYYY-MM
+        if (!flujoMensual[mes]) flujoMensual[mes] = { ingresos: 0, gastos: 0 };
+        
+        if (tx.tipo === 'INGRESO') flujoMensual[mes].ingresos += tx.monto;
+        if (tx.tipo === 'GASTO') flujoMensual[mes].gastos += tx.monto;
+    });
+
+    const meses = Object.keys(flujoMensual).sort();
+    const ingresosData = meses.map(m => flujoMensual[m].ingresos);
+    const gastosData = meses.map(m => flujoMensual[m].gastos);
+
+    lineChart.xAxis[0].setCategories(meses);
+    lineChart.series[0].setData(ingresosData);
+    lineChart.series[1].setData(gastosData);
+}
+
+document.addEventListener('DOMContentLoaded', initCharts);
 // =========================================
 // FIN: CONFIGURACIÓN DE HIGHCHARTS
 // =========================================
