@@ -1,741 +1,159 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Mi Portafolio GBM</title>
-  <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="icons/icon-192x192.png">
-  <meta name="theme-color" content="#1a1f3a">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="styles.css">
-  <!-- Highcharts Stock para gráficos financieros -->
-  <script src="https://code.highcharts.com/stock/highstock.js"></script>
-  <script src="https://code.highcharts.com/highcharts-more.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Finanza - Control Total</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="css/styles.css">
+    <!-- Highcharts CDN -->
+    <script src="https://code.highcharts.com/highcharts.js"></script>
+    <!-- FontAwesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
- <Style>
- /* ============================================
-   VARIABLES GLOBALES Y RESET
-   ============================================ */
-:root {
-  --bg-primary: #0a0e27;
-  --bg-card: #1a1f3a;
-  --bg-hover: #252b4a;
-  --text-primary: #ffffff;
-  --text-secondary: #8892b0;
-  --accent: #64ffda;
-  --positive: #00e676;
-  --negative: #ff5252;
-  --border-radius: 12px;
-  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-* { margin: 0; padding: 0; box-sizing: border-box; }
-
-body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background: var(--bg-primary);
-  color: var(--text-primary);
-  min-height: 100vh;
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* ============================================
-   CONTENEDOR RESPONSIVE (móvil → tablet → PC)
-   ============================================ */
-.app-container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 16px;
-  animation: fadeIn 0.5s ease;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* ============================================
-   HEADER
-   ============================================ */
-.app-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px 0;
-  border-bottom: 1px solid rgba(255,255,255,0.1);
-  margin-bottom: 20px;
-}
-
-.app-header h1 { font-size: 1.4rem; font-weight: 600; }
-
-.header-actions { display: flex; gap: 12px; align-items: center; }
-
-.status-badge {
-  padding: 4px 12px;
-  border-radius: 20px;
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-.status-badge.online { background: rgba(0,230,118,0.2); color: var(--positive); }
-.status-badge.offline { background: rgba(255,82,82,0.2); color: var(--negative); }
-
-.btn-icon {
-  background: var(--bg-card);
-  border: none;
-  color: var(--text-primary);
-  width: 40px; height: 40px;
-  border-radius: 50%;
-  font-size: 1.2rem;
-  cursor: pointer;
-  transition: var(--transition);
-}
-.btn-icon:active { transform: scale(0.9); background: var(--accent); }
-
-/* ============================================
-   KPI CARDS (grid responsive)
-   ============================================ */
-.kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin-bottom: 20px;
-}
-
-.kpi-card {
-  background: var(--bg-card);
-  border-radius: var(--border-radius);
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  transition: var(--transition);
-  animation: slideUp 0.4s ease backwards;
-}
-.kpi-card:nth-child(2) { animation-delay: 0.1s; }
-.kpi-card:nth-child(3) { animation-delay: 0.2s; }
-
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.kpi-label { font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; }
-.kpi-value { font-size: 1.3rem; font-weight: 700; }
-
-/* ============================================
-   TABS / FILTROS
-   ============================================ */
-.tabs {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 8px;
-  margin-bottom: 20px;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-}
-.tabs::-webkit-scrollbar { display: none; }
-
-.tab {
-  background: var(--bg-card);
-  border: 1px solid transparent;
-  color: var(--text-secondary);
-  padding: 8px 16px;
-  border-radius: 20px;
-  font-size: 0.85rem;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: var(--transition);
-}
-.tab.active {
-  background: var(--accent);
-  color: var(--bg-primary);
-  font-weight: 600;
-}
-
-/* ============================================
-   GRÁFICO Y TABLA
-   ============================================ */
-.chart-section {
-  background: var(--bg-card);
-  border-radius: var(--border-radius);
-  padding: 12px;
-  margin-bottom: 20px;
-}
-
-.table-section {
-  background: var(--bg-card);
-  border-radius: var(--border-radius);
-  padding: 12px;
-  margin-bottom: 20px;
-  overflow-x: auto;
-}
-
-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-th {
-  text-align: left;
-  padding: 10px 8px;
-  color: var(--text-secondary);
-  font-weight: 500;
-  border-bottom: 1px solid rgba(255,255,255,0.1);
-  white-space: nowrap;
-}
-td {
-  padding: 10px 8px;
-  border-bottom: 1px solid rgba(255,255,255,0.05);
-}
-td.positivo { color: var(--positive); }
-td.negativo { color: var(--negative); }
-
-/* ============================================
-   CONSEJOS
-   ============================================ */
-.advice-section {
-  background: var(--bg-card);
-  border-radius: var(--border-radius);
-  padding: 16px;
-}
-.advice-section h2 { font-size: 1rem; margin-bottom: 12px; }
-
-.advice-item {
-  background: rgba(100,255,218,0.1);
-  border-left: 3px solid var(--accent);
-  padding: 12px;
-  margin-bottom: 8px;
-  border-radius: 0 8px 8px 0;
-  font-size: 0.85rem;
-  line-height: 1.4;
-  animation: slideIn 0.4s ease backwards;
-}
-
-@keyframes slideIn {
-  from { opacity: 0; transform: translateX(-20px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-
-/* ============================================
-   RESPONSIVE: TABLET (≥768px)
-   ============================================ */
-@media (min-width: 768px) {
-  .app-container { padding: 24px; }
-  .kpi-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .kpi-value { font-size: 1.6rem; }
-  .app-header h1 { font-size: 1.8rem; }
-}
-
-/* ============================================
-   RESPONSIVE: DESKTOP (≥1024px)
-   ============================================ */
-@media (min-width: 1024px) {
-  .kpi-grid { grid-template-columns: repeat(3, 1fr); }
-  .chart-section { padding: 20px; }
-  #chart-portafolio { height: 400px !important; }
-}
- </Style> 
 <body>
-  <!-- ============================================
-       CONTENEDOR PRINCIPAL: Layout responsive
-       ============================================ -->
-  <div class="app-container">
-    
-    <!-- HEADER con estado de conexión y botón actualizar -->
-    <header class="app-header">
-      <h1>📊 Mi Portafolio</h1>
-      <div class="header-actions">
-        <span id="connection-status" class="status-badge online">En línea</span>
-        <button id="btn-refresh" class="btn-icon" title="Actualizar datos">🔄</button>
-      </div>
-    </header>
 
-    <!-- TARJETAS DE RESUMEN (KPIs) -->
-    <section class="kpi-grid" id="kpi-section">
-      <div class="kpi-card">
-        <span class="kpi-label">Valor Total</span>
-        <span class="kpi-value" id="kpi-total">$0.00</span>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-label">Plusvalía</span>
-        <span class="kpi-value" id="kpi-plusvalia">$0.00</span>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-label">Dividendos</span>
-        <span class="kpi-value" id="kpi-dividendos">$0.00</span>
-      </div>
-    </section>
-
-    <!-- PESTAÑAS DE CATEGORÍA -->
-    <nav class="tabs" id="tabs-nav">
-      <button class="tab active" data-filter="all">Todos</button>
-      <button class="tab" data-filter="etf">ETFs</button>
-      <button class="tab" data-filter="fibra">FIBRAs</button>
-      <button class="tab" data-filter="accion">Acciones</button>
-      <button class="tab" data-filter="dividend">Con Dividendo</button>
+    <!-- INICIO DEL MENÚ DE NAVEGACIÓN -->
+    <nav class="top-nav">
+        <a href="#" class="nav-item"><i class="fas fa-chart-line"></i> Inversiones</a>
+        <a href="#" class="nav-item"><i class="fas fa-briefcase"></i> Portafolio</a>
+        <a href="#" class="nav-item active"><i class="fas fa-file-invoice-dollar"></i> Contabilidad</a>
+        <a href="#" class="nav-item"><i class="fas fa-chart-pie"></i> Presupuesto 50-30-20</a>
+        <a href="#" class="nav-item"><i class="fas fa-bullseye"></i> Plan de Ahorro</a>
+        <a href="#" class="nav-item"><i class="fas fa-chart-bar"></i> Reportes & Análisis</a>
     </nav>
+    <!-- FIN DEL MENÚ DE NAVEGACIÓN -->
 
-    <!-- GRÁFICO PRINCIPAL (Highcharts) -->
-    <section class="chart-section">
-      <div id="chart-portafolio" style="height: 320px; width: 100%;"></div>
-    </section>
+    <main class="container">
+        <!-- INICIO DE TARJETAS DE RESUMEN (FOTO 2) -->
+        <section class="summary-cards">
+            <div class="card card-border-blue">
+                <span class="card-title">🔥 INGRESOS TOTALES</span>
+                <span class="card-value text-blue" id="total-ingresos">***</span>
+            </div>
+            <div class="card card-border-blue">
+                <span class="card-title">💎 GASTOS TOTALES</span>
+                <span class="card-value text-red" id="total-gastos">***</span>
+            </div>
+            <div class="card card-border-blue">
+                <span class="card-title">💸 GASTOS VARIABLES</span>
+                <span class="card-value text-red" id="total-gastos-var">***</span>
+            </div>
+            <div class="card card-border-blue">
+                <span class="card-title">💳 DEUDA TOTAL</span>
+                <span class="card-value text-red" id="total-deuda">***</span>
+            </div>
+            <div class="card card-border-blue">
+                <span class="card-title">💵 EFECTIVO DISPONIBLE</span>
+                <span class="card-value text-blue" id="efectivo-disponible">***</span>
+            </div>
+            <div class="card card-border-blue">
+                <span class="card-title">⚖️ BALANCE NETO</span>
+                <span class="card-value text-blue" id="balance-neto">***</span>
+            </div>
+        </section>
+        <!-- FIN DE TARJETAS DE RESUMEN -->
 
-    <!-- TABLA DE POSICIONES -->
-    <section class="table-section">
-      <table id="tabla-posiciones">
-        <thead>
-          <tr>
-            <th>Emisora</th>
-            <th>Tipo</th>
-            <th>Cantidad</th>
-            <th>Precio</th>
-            <th>Valor</th>
-            <th>Plusvalía</th>
-            <th>Dividendo</th>
-          </tr>
-        </thead>
-        <tbody id="tbody-posiciones"></tbody>
-      </table>
-    </section>
+        <!-- INICIO SECCIÓN DÉFICIT / SUPERÁVIT (FOTO 2 - PARTE INFERIOR) -->
+        <section class="card superavit-section">
+            <h2 class="section-title"><i class="fas fa-chart-line"></i> Déficit / Superávit del Mes</h2>
+            <div class="superavit-content">
+                <div class="superavit-controls">
+                    <label>Seleccionar Mes:</label>
+                    <select id="month-selector">
+                        <option value="2026-12">Diciembre 2026</option>
+                        <option value="2026-11">Noviembre 2026</option>
+                    </select>
+                    <div class="superavit-result">
+                        <h3 class="text-blue">***</h3>
+                        <p>Superávit Mensual</p>
+                        <span class="badge badge-green">✅ SALUDABLE</span>
+                        <p class="text-muted" id="selected-month-text">Diciembre 2026</p>
+                    </div>
+                </div>
+                <div class="superavit-details">
+                    <div class="detail-box bg-light-blue">
+                        <p>Saldo a favor del mes anterior</p>
+                        <span class="text-blue">***</span>
+                        <p class="text-muted">2026-11 | Ingresos: *** | Gastos: ***</p>
+                    </div>
+                    <div class="detail-grid">
+                        <div class="detail-box">
+                            <span>INGRESOS DEL MES</span>
+                            <span class="text-blue">***</span>
+                        </div>
+                        <div class="detail-box">
+                            <span>GASTOS DEL MES</span>
+                            <span class="text-red">***</span>
+                        </div>
+                        <div class="detail-box">
+                            <span>GASTOS ESENCIALES</span>
+                            <span>***</span>
+                        </div>
+                        <div class="detail-box">
+                            <span>GASTOS PRESCINDIBLES</span>
+                            <span>***</span>
+                        </div>
+                    </div>
+                    <div class="alert-box bg-light-green">
+                        <p>🔥 Buen trabajo. Tienes un superávit de *** este mes.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- FIN SECCIÓN DÉFICIT / SUPERÁVIT -->
 
-    <!-- CONSEJOS FINANCIEROS -->
-    <section class="advice-section" id="advice-section">
-      <h2>💡 Consejos según tu comportamiento</h2>
-      <div id="advice-list"></div>
-    </section>
+        <!-- INICIO REGISTRO DE TRANSACCIONES (FOTO 1) -->
+        <section class="card transactions-section">
+            <div class="transactions-header">
+                <h2 class="section-title"><i class="fas fa-list"></i> Registro de Transacciones</h2>
+                <div class="action-buttons">
+                    <button class="btn btn-ingreso"><i class="fas fa-plus"></i> Ingreso</button>
+                    <button class="btn btn-gasto"><i class="fas fa-minus"></i> Gasto</button>
+                    <button class="btn btn-pago"><i class="fas fa-money-bill"></i> Pago</button>
+                    <button class="btn btn-deuda"><i class="fas fa-file-invoice"></i> Registrar Deuda</button>
+                </div>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="transactions-table">
+                    <thead>
+                        <tr>
+                            <th>FECHA</th>
+                            <th>TIPO</th>
+                            <th>CATEGORÍA</th>
+                            <th>DESCRIPCIÓN</th>
+                            <th>MONTO</th>
+                            <th>ACCIONES</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactions-body">
+                        <!-- Los datos se inyectarán con JavaScript -->
+                    </tbody>
+                </table>
+            </div>
 
-  </div>
+            <!-- PAGINACIÓN (FOTO 1 - PARTE INFERIOR) -->
+            <div class="pagination">
+                <button class="page-btn" disabled>&laquo; Anterior</button>
+                <button class="page-btn active">1</button>
+                <button class="page-btn">2</button>
+                <button class="page-btn">3</button>
+                <button class="page-btn">...</button>
+                <button class="page-btn">17</button>
+                <button class="page-btn">18</button>
+                <button class="page-btn">19</button>
+                <button class="page-btn">20</button>
+                <button class="page-btn">Siguiente &raquo;</button>
+            </div>
+            <!-- FIN PAGINACIÓN -->
+        </section>
+        <!-- FIN REGISTRO DE TRANSACCIONES -->
 
-  <script src="app.js"></script>
-   <script>
- // ============================================
-// CONFIGURACIÓN GLOBAL
-// Reemplaza con TUS tokens y URLs reales
-// ============================================
-const CONFIG = {
-  // Google Apps Script Web App (para leer tu Sheet)
-  GOOGLE_SHEET_URL: 'https://script.google.com/macros/s/TU_ID_AQUI/exec',
-  
-  // DataBursátil (FIBRAs y cotizaciones locales MXN)
-  DATABURSATIL_TOKEN: 'TU_TOKEN_DATABURSATIL',
-  DATABURSATIL_BASE: 'https://api.databursatil.com/v2',
-  
-  // Finnhub (acciones internacionales y dividendos)
-  FINNHUB_TOKEN: 'TU_TOKEN_FINNHUB',
-  FINNHUB_BASE: 'https://finnhub.io/api/v1',
-  
-  // Frecuencia de actualización (1 vez al día)
-  UPDATE_INTERVAL_MS: 24 * 60 * 60 * 1000
-};
+    </main>
 
-// ============================================
-// ESTADO GLOBAL DE LA APLICACIÓN
-// ============================================
-let state = {
-  posiciones: [],      // Datos crudos desde Google Sheets
-  cotizaciones: {},    // Precios actuales por emisora
-  filtroActivo: 'all',
-  ultimaActualizacion: null
-};
-
-// ============================================
-// FUNCIÓN 1: Cargar datos desde Google Sheets
-// Inicio: obtenerDatosGoogleSheet()
-// Fin: obtenerDatosGoogleSheet()
-// Descripción: Hace fetch al Web App de Apps Script
-//              que expone tu hoja como JSON.
-// ============================================
-async function obtenerDatosGoogleSheet() {
-  try {
-    const response = await fetch(CONFIG.GOOGLE_SHEET_URL);
-    if (!response.ok) throw new Error('Error al leer Google Sheets');
-    
-    const data = await response.json();
-    
-    // La estructura esperada (ajusta según tu Sheet):
-    // [{ emisora: "AMXL", tipo: "accion", cantidad: 100, costoPromedio: 15.5, generaDividendo: true }, ...]
-    state.posiciones = data.map(row => ({
-      emisora: row.emisora || row.Emisora || '',
-      tipo: (row.tipo || row.Tipo || 'accion').toLowerCase(),
-      cantidad: parseFloat(row.cantidad || row.Cantidad || 0),
-      costoPromedio: parseFloat(row.costoPromedio || row.CostoPromedio || 0),
-      generaDividendo: (row.generaDividendo === 'true' || row.generaDividendo === true || row.generaDividendo === 'SI'),
-      precioActual: 0,
-      plusvalia: 0,
-      dividendoAcumulado: parseFloat(row.dividendoAcumulado || 0)
-    }));
-    
-    console.log('✅ Datos de Sheet cargados:', state.posiciones.length, 'posiciones');
-    return state.posiciones;
-    
-  } catch (error) {
-    console.error('❌ Error Google Sheets:', error);
-    // Fallback: intentar cargar desde localStorage (offline)
-    const cached = localStorage.getItem('posiciones_cache');
-    if (cached) {
-      state.posiciones = JSON.parse(cached);
-      console.log('📦 Usando caché local');
-      return state.posiciones;
-    }
-    throw error;
-  }
-}
-
-// ============================================
-// FUNCIÓN 2: Obtener cotización de DataBursátil
-// Inicio: obtenerCotizacionDataBursatil(emisora)
-// Fin: obtenerCotizacionDataBursatil()
-// Descripción: Consulta precio actual en BMV/BIVA.
-//              DataBursátil usa token y concepto "u" (último precio).
-// ============================================
-async function obtenerCotizacionDataBursatil(emisora) {
-  try {
-    // Nota: Ajusta el parámetro "concepto" según docs oficiales.
-    // "u" = último precio, "p" = promedio ponderado, etc.
-    const url = `${CONFIG.DATABURSATIL_BASE}/cotizaciones?token=${CONFIG.DATABURSATIL_TOKEN}&concepto=u&emisora_serie=${emisora}&bolsa=BMV`;
-    
-    const response = await fetch(url);
-    if (!response.ok) throw new Error(`DataBursátil error para ${emisora}`);
-    
-    const data = await response.json();
-    
-    // La respuesta exacta depende de la API. Ajusta según docs:
-    // Ejemplo típico: { "BMV": { "AMXL": { "u": 15.50 } } }
-    const precio = data?.BMV?.[emisora]?.u || data?.[emisora]?.u || data?.u || 0;
-    
-    return parseFloat(precio);
-    
-  } catch (error) {
-    console.warn(`⚠️ Sin cotización DataBursátil para ${emisora}:`, error.message);
-    return null; // null indica que no se pudo obtener
-  }
-}
-
-// ============================================
-// FUNCIÓN 3: Obtener dividendos de Finnhub
-// Inicio: obtenerDividendosFinnhub(emisora)
-// Fin: obtenerDividendosFinnhub()
-// Descripción: Consulta historial de dividendos.
-//              Requiere token Finnhub. Para acciones mexicanas
-//              puede que no haya cobertura; usar para ETFs/acciones US.
-// ============================================
-async function obtenerDividendosFinnhub(emisora) {
-  try {
-    const hoy = new Date();
-    const haceUnAnio = new Date(hoy.getFullYear() - 1, hoy.getMonth(), hoy.getDate());
-    const desde = haceUnAnio.toISOString().split('T')[0];
-    const hasta = hoy.toISOString().split('T')[0];
-    
-    const url = `${CONFIG.FINNHUB_BASE}/stock/dividend?symbol=${emisora}&from=${desde}&to=${hasta}&token=${CONFIG.FINNHUB_TOKEN}`;
-    
-    const response = await fetch(url);
-    if (!response.ok) throw new Error(`Finnhub error para ${emisora}`);
-    
-    const data = await response.json();
-    
-    // Suma todos los dividendos del último año
-    const totalDividendos = data.reduce((sum, d) => sum + (parseFloat(d.amount) || 0), 0);
-    return totalDividendos;
-    
-  } catch (error) {
-    console.warn(`⚠️ Sin dividendos Finnhub para ${emisora}:`, error.message);
-    return 0;
-  }
-}
-
-// ============================================
-// FUNCIÓN 4: Actualizar portafolio completo
-// Inicio: actualizarPortafolio()
-// Fin: actualizarPortafolio()
-// Descripción: Orquesta todas las llamadas API,
-//              calcula plusvalía y guarda en caché.
-// ============================================
-async function actualizarPortafolio() {
-  console.log('🔄 Iniciando actualización...');
-  
-  // 1. Cargar posiciones desde Google Sheets
-  await obtenerDatosGoogleSheet();
-  
-  // 2. Para cada posición, obtener precio y dividendo
-  for (let pos of state.posiciones) {
-    // Intentar DataBursátil primero (mercado mexicano)
-    let precio = await obtenerCotizacionDataBursatil(pos.emisora);
-    
-    // Si falla, intentar Finnhub (por si es acción US o ETF internacional)
-    if (precio === null) {
-      try {
-        const url = `${CONFIG.FINNHUB_BASE}/quote?symbol=${pos.emisora}&token=${CONFIG.FINNHUB_TOKEN}`;
-        const res = await fetch(url);
-        const data = await res.json();
-        precio = data.c || 0; // "c" = current price en Finnhub
-      } catch (e) {
-        precio = pos.costoPromedio; // último recurso: usar costo
-      }
-    }
-    
-    pos.precioActual = precio || pos.costoPromedio;
-    pos.plusvalia = (pos.precioActual - pos.costoPromedio) * pos.cantidad;
-    
-    // Dividendo solo si aplica
-    if (pos.generaDividendo) {
-      const div = await obtenerDividendosFinnhub(pos.emisora);
-      pos.dividendoAcumulado = div * pos.cantidad;
-    } else {
-      pos.dividendoAcumulado = 0;
-    }
-    
-    // Pequeña pausa para no saturar APIs
-    await new Promise(r => setTimeout(r, 200));
-  }
-  
-  // 3. Guardar en caché local
-  localStorage.setItem('posiciones_cache', JSON.stringify(state.posiciones));
-  localStorage.setItem('ultima_actualizacion', new Date().toISOString());
-  state.ultimaActualizacion = new Date();
-  
-  console.log('✅ Portafolio actualizado');
-}
-
-// ============================================
-// FUNCIÓN 5: Renderizar KPIs
-// Inicio: renderizarKPIs()
-// Fin: renderizarKPIs()
-// Descripción: Calcula totales y actualiza tarjetas.
-// ============================================
-function renderizarKPIs() {
-  const total = state.posiciones.reduce((s, p) => s + (p.precioActual * p.cantidad), 0);
-  const plusvalia = state.posiciones.reduce((s, p) => s + p.plusvalia, 0);
-  const dividendos = state.posiciones.reduce((s, p) => s + p.dividendoAcumulado, 0);
-  
-  document.getElementById('kpi-total').textContent = formatearMoneda(total);
-  document.getElementById('kpi-plusvalia').textContent = formatearMoneda(plusvalia);
-  document.getElementById('kpi-plusvalia').className = 'kpi-value ' + (plusvalia >= 0 ? 'positivo' : 'negativo');
-  document.getElementById('kpi-dividendos').textContent = formatearMoneda(dividendos);
-}
-
-// ============================================
-// FUNCIÓN 6: Renderizar tabla con filtros
-// Inicio: renderizarTabla()
-// Fin: renderizarTabla()
-// Descripción: Muestra posiciones según filtro activo.
-// ============================================
-function renderizarTabla() {
-  const tbody = document.getElementById('tbody-posiciones');
-  let filtradas = state.posiciones;
-  
-  if (state.filtroActivo === 'dividend') {
-    filtradas = filtradas.filter(p => p.generaDividendo);
-  } else if (state.filtroActivo !== 'all') {
-    filtradas = filtradas.filter(p => p.tipo === state.filtroActivo);
-  }
-  
-  tbody.innerHTML = filtradas.map(p => `
-    <tr>
-      <td><strong>${p.emisora}</strong></td>
-      <td>${p.tipo.toUpperCase()}</td>
-      <td>${p.cantidad}</td>
-      <td>${formatearMoneda(p.precioActual)}</td>
-      <td>${formatearMoneda(p.precioActual * p.cantidad)}</td>
-      <td class="${p.plusvalia >= 0 ? 'positivo' : 'negativo'}">
-        ${formatearMoneda(p.plusvalia)}
-      </td>
-      <td>${p.generaDividendo ? '✅ Sí' : '❌ No'}</td>
-    </tr>
-  `).join('');
-}
-
-// ============================================
-// FUNCIÓN 7: Gráfico Highcharts
-// Inicio: renderizarGrafico()
-// Fin: renderizarGrafico()
-// Descripción: Gráfico de pastel con distribución por tipo.
-// ============================================
-function renderizarGrafico() {
-  const agrupado = {};
-  state.posiciones.forEach(p => {
-    const tipo = p.tipo.charAt(0).toUpperCase() + p.tipo.slice(1);
-    agrupado[tipo] = (agrupado[tipo] || 0) + (p.precioActual * p.cantidad);
-  });
-  
-  Highcharts.chart('chart-portafolio', {
-    chart: { type: 'pie', backgroundColor: 'transparent' },
-    title: { text: null },
-    tooltip: {
-      pointFormat: '<b>${point.y:,.2f}</b> ({point.percentage:.1f}%)'
-    },
-    plotOptions: {
-      pie: {
-        allowPointSelect: true,
-        cursor: 'pointer',
-        dataLabels: {
-          enabled: true,
-          format: '<b>{point.name}</b>: ${point.y:,.0f}',
-          style: { color: '#8892b0', fontSize: '11px' }
-        },
-        showInLegend: false,
-        borderWidth: 0
-      }
-    },
-    series: [{
-      name: 'Valor',
-      colorByPoint: true,
-      data: Object.entries(agrupado).map(([name, y]) => ({ name, y }))
-    }],
-    credits: { enabled: false }
-  });
-}
-
-// ============================================
-// FUNCIÓN 8: Consejos financieros automáticos
-// Inicio: generarConsejos()
-// Fin: generarConsejos()
-// Descripción: Analiza comportamiento y sugiere acciones.
-// ============================================
-function generarConsejos() {
-  const consejos = [];
-  const total = state.posiciones.reduce((s, p) => s + (p.precioActual * p.cantidad), 0);
-  const plusvaliaTotal = state.posiciones.reduce((s, p) => s + p.plusvalia, 0);
-  const conDividendo = state.posiciones.filter(p => p.generaDividendo).length;
-  const totalPosiciones = state.posiciones.length;
-  
-  // Consejo 1: Diversificación por tipo
-  const tipos = [...new Set(state.posiciones.map(p => p.tipo))];
-  if (tipos.length < 3) {
-    consejos.push('📊 Tu portafolio solo tiene ' + tipos.length + ' tipo(s) de activo. Considera diversificar entre ETFs, FIBRAs y acciones para reducir riesgo.');
-  }
-  
-  // Consejo 2: Dependencia de un solo activo
-  const maxPeso = Math.max(...state.posiciones.map(p => (p.precioActual * p.cantidad) / total * 100));
-  if (maxPeso > 50) {
-    consejos.push(`⚠️ Un solo activo representa el ${maxPeso.toFixed(1)}% de tu portafolio. La concentración excesiva aumenta el riesgo.`);
-  }
-  
-  // Consejo 3: Ingresos pasivos
-  if (conDividendo === 0) {
-    consejos.push('💰 No tienes activos que generen dividendos. Si buscas ingresos pasivos, considera FIBRAs o ETFs de dividendos.');
-  } else if (conDividendo / totalPosiciones < 0.3) {
-    consejos.push('💡 Menos del 30% de tus posiciones generan dividendos. Podrías aumentar tu flujo de efectivo con activos de reparto.');
-  }
-  
-  // Consejo 4: Plusvalía
-  if (plusvaliaTotal < 0) {
-    consejos.push('📉 Tu portafolio tiene plusvalía negativa. Revisa si las pérdidas son temporales o si necesitas rebalancear.');
-  } else if (plusvaliaTotal > 0) {
-    consejos.push(`✅ Vas ganando ${formatearMoneda(plusvaliaTotal)}. Considera tomar ganancias parciales si algún activo está sobrevalorado.`);
-  }
-  
-  // Consejo 5: FIBRAs
-  const fibras = state.posiciones.filter(p => p.tipo === 'fibra');
-  if (fibras.length === 0) {
-    consejos.push('🏢 No tienes FIBRAs. Son una opción de bienes raíces con liquidez bursátil y suelen distribuir rendimientos periódicos.');
-  }
-  
-  // Renderizar
-  const contenedor = document.getElementById('advice-list');
-  if (consejos.length === 0) {
-    consejos.push('👍 Tu portafolio se ve balanceado. Sigue monitoreando y mantén tu estrategia.');
-  }
-  
-  contenedor.innerHTML = consejos.map((c, i) => 
-    `<div class="advice-item" style="animation-delay: ${i * 0.1}s">${c}</div>`
-  ).join('');
-}
-
-// ============================================
-// FUNCIÓN 9: Formatear moneda MXN
-// Inicio: formatearMoneda(valor)
-// Fin: formatearMoneda()
-// ============================================
-function formatearMoneda(valor) {
-  return new Intl.NumberFormat('es-MX', {
-    style: 'currency',
-    currency: 'MXN',
-    minimumFractionDigits: 2
-  }).format(valor || 0);
-}
-
-// ============================================
-// FUNCIÓN 10: Inicializar aplicación
-// Inicio: init()
-// Fin: init()
-// Descripción: Punto de entrada. Registra SW,
-//              carga datos y renderiza todo.
-// ============================================
-async function init() {
-  // Registrar Service Worker
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js')
-      .then(() => console.log('✅ Service Worker registrado'))
-      .catch(err => console.warn('SW error:', err));
-  }
-  
-  // Detectar conexión
-  function actualizarEstadoConexion() {
-    const badge = document.getElementById('connection-status');
-    if (navigator.onLine) {
-      badge.textContent = 'En línea';
-      badge.className = 'status-badge online';
-    } else {
-      badge.textContent = 'Sin conexión';
-      badge.className = 'status-badge offline';
-    }
-  }
-  window.addEventListener('online', actualizarEstadoConexion);
-  window.addEventListener('offline', actualizarEstadoConexion);
-  actualizarEstadoConexion();
-  
-  // Cargar datos iniciales
-  try {
-    await actualizarPortafolio();
-  } catch (e) {
-    console.warn('⚠️ Usando datos en caché si existen');
-  }
-  
-  // Renderizar todo
-  renderizarKPIs();
-  renderizarTabla();
-  renderizarGrafico();
-  generarConsejos();
-  
-  // Eventos de filtros
-  document.querySelectorAll('.tab').forEach(tab => {
-    tab.addEventListener('click', () => {
-      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-      tab.classList.add('active');
-      state.filtroActivo = tab.dataset.filter;
-      renderizarTabla();
-    });
-  });
-  
-  // Botón de actualizar manual
-  document.getElementById('btn-refresh').addEventListener('click', async () => {
-    document.getElementById('btn-refresh').style.transform = 'rotate(360deg)';
-    await actualizarPortafolio();
-    renderizarKPIs();
-    renderizarTabla();
-    renderizarGrafico();
-    generarConsejos();
-    setTimeout(() => {
-      document.getElementById('btn-refresh').style.transform = '';
-    }, 500);
-  });
-  
-  // Actualización automática diaria (verifica cada hora si pasaron 24h)
-  setInterval(async () => {
-    const ultima = localStorage.getItem('ultima_actualizacion');
-    if (!ultima || Date.now() - new Date(ultima).getTime() > CONFIG.UPDATE_INTERVAL_MS) {
-      console.log('⏰ Actualización diaria automática');
-      await actualizarPortafolio();
-      renderizarKPIs();
-      renderizarTabla();
-      renderizarGrafico();
-      generarConsejos();
-    }
-  }, 60 * 60 * 1000); // cada hora
-  
-  console.log('🚀 App inicializada');
-}
-
-// Punto de entrada
-document.addEventListener('DOMContentLoaded', init);</script>
+    <script src="js/app.js"></script>
+    <script src="js/contabilidad.js"></script>
+    <script src="js/charts.js"></script>
 </body>
 </html>
