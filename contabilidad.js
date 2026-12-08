@@ -2,7 +2,7 @@
 // INICIO: CONFIGURACIÓN Y VARIABLES GLOBALES
 // =========================================
 // Reemplaza esta URL con la de tu implementación de Google Apps Script
-const GOOGLE_SHEETS_URL = 'TU_URL_DE_APPS_SCRIPT'; 
+const GOOGLE_SHEETS_URL = '1GrcI-CystRDaOjw_FKwsbPIbYk-DN550SMwvxUs2zCc'; 
 
 // Variable global para el estado de privacidad (se usa también en app.js)
 let isPrivacyMode = false;
