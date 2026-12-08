@@ -3,17 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mi Finanza - Control Total</title>
+    <title>Dashboard Financiero Avanzado</title>
     <link rel="manifest" href="manifest.json">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="css/styles.css">
     <!-- Highcharts CDN -->
     <script src="https://code.highcharts.com/highcharts.js"></script>
-    <!-- FontAwesome para iconos -->
+    <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
 
-    <!-- INICIO DEL MENÚ DE NAVEGACIÓN -->
+    <!-- INICIO: HEADER CON BOTÓN DE PRIVACIDAD -->
+    <header class="main-header">
+        <div class="header-content">
+            <h1><i class="fas fa-chart-pie"></i> Dashboard Financiero Avanzado</h1>
+            <button id="btn-privacy" class="btn btn-outline"><i class="fas fa-eye-slash"></i> Ocultar Valores</button>
+        </div>
+    </header>
+    <!-- FIN: HEADER -->
+
+    <!-- INICIO: NAVEGACIÓN -->
     <nav class="top-nav">
         <a href="#" class="nav-item"><i class="fas fa-chart-line"></i> Inversiones</a>
         <a href="#" class="nav-item"><i class="fas fa-briefcase"></i> Portafolio</a>
@@ -22,96 +31,108 @@
         <a href="#" class="nav-item"><i class="fas fa-bullseye"></i> Plan de Ahorro</a>
         <a href="#" class="nav-item"><i class="fas fa-chart-bar"></i> Reportes & Análisis</a>
     </nav>
-    <!-- FIN DEL MENÚ DE NAVEGACIÓN -->
+    <!-- FIN: NAVEGACIÓN -->
 
     <main class="container">
-        <!-- INICIO DE TARJETAS DE RESUMEN (FOTO 2) -->
+        <!-- INICIO: TARJETAS DE RESUMEN -->
         <section class="summary-cards">
             <div class="card card-border-blue">
                 <span class="card-title">🔥 INGRESOS TOTALES</span>
-                <span class="card-value text-blue" id="total-ingresos">***</span>
+                <span class="card-value text-blue money-value">$0.00</span>
             </div>
             <div class="card card-border-blue">
                 <span class="card-title">💎 GASTOS TOTALES</span>
-                <span class="card-value text-red" id="total-gastos">***</span>
+                <span class="card-value text-red money-value">$0.00</span>
             </div>
             <div class="card card-border-blue">
                 <span class="card-title">💸 GASTOS VARIABLES</span>
-                <span class="card-value text-red" id="total-gastos-var">***</span>
+                <span class="card-value text-red money-value">$0.00</span>
             </div>
             <div class="card card-border-blue">
                 <span class="card-title">💳 DEUDA TOTAL</span>
-                <span class="card-value text-red" id="total-deuda">***</span>
+                <span class="card-value text-red money-value">$0.00</span>
             </div>
             <div class="card card-border-blue">
                 <span class="card-title">💵 EFECTIVO DISPONIBLE</span>
-                <span class="card-value text-blue" id="efectivo-disponible">***</span>
+                <span class="card-value text-blue money-value">$0.00</span>
             </div>
             <div class="card card-border-blue">
                 <span class="card-title">⚖️ BALANCE NETO</span>
-                <span class="card-value text-blue" id="balance-neto">***</span>
+                <span class="card-value text-blue money-value">$0.00</span>
             </div>
         </section>
-        <!-- FIN DE TARJETAS DE RESUMEN -->
+        <!-- FIN: TARJETAS DE RESUMEN -->
 
-        <!-- INICIO SECCIÓN DÉFICIT / SUPERÁVIT (FOTO 2 - PARTE INFERIOR) -->
+        <!-- INICIO: SECCIÓN DÉFICIT / SUPERÁVIT -->
         <section class="card superavit-section">
             <h2 class="section-title"><i class="fas fa-chart-line"></i> Déficit / Superávit del Mes</h2>
             <div class="superavit-content">
                 <div class="superavit-controls">
                     <label>Seleccionar Mes:</label>
-                    <select id="month-selector">
-                        <option value="2026-12">Diciembre 2026</option>
-                        <option value="2026-11">Noviembre 2026</option>
+                    <select id="month-selector" class="form-control">
+                        <!-- Se llena dinámicamente -->
                     </select>
                     <div class="superavit-result">
-                        <h3 class="text-blue">***</h3>
+                        <h3 class="text-blue money-value">$0.00</h3>
                         <p>Superávit Mensual</p>
-                        <span class="badge badge-green">✅ SALUDABLE</span>
-                        <p class="text-muted" id="selected-month-text">Diciembre 2026</p>
+                        <span class="badge badge-green" id="badge-status">✅ SALUDABLE</span>
+                        <p class="text-muted" id="selected-month-text">-</p>
                     </div>
                 </div>
                 <div class="superavit-details">
                     <div class="detail-box bg-light-blue">
                         <p>Saldo a favor del mes anterior</p>
-                        <span class="text-blue">***</span>
-                        <p class="text-muted">2026-11 | Ingresos: *** | Gastos: ***</p>
+                        <span class="text-blue money-value">$0.00</span>
+                        <p class="text-muted" id="prev-month-info">-</p>
                     </div>
                     <div class="detail-grid">
                         <div class="detail-box">
                             <span>INGRESOS DEL MES</span>
-                            <span class="text-blue">***</span>
+                            <span class="text-blue money-value">$0.00</span>
                         </div>
                         <div class="detail-box">
                             <span>GASTOS DEL MES</span>
-                            <span class="text-red">***</span>
+                            <span class="text-red money-value">$0.00</span>
                         </div>
                         <div class="detail-box">
                             <span>GASTOS ESENCIALES</span>
-                            <span>***</span>
+                            <span class="money-value">$0.00</span>
                         </div>
                         <div class="detail-box">
                             <span>GASTOS PRESCINDIBLES</span>
-                            <span>***</span>
+                            <span class="money-value">$0.00</span>
                         </div>
                     </div>
-                    <div class="alert-box bg-light-green">
-                        <p>🔥 Buen trabajo. Tienes un superávit de *** este mes.</p>
+                    <div class="alert-box bg-light-green" id="alert-msg">
+                        <p>🔥 Buen trabajo. Tienes un superávit de $0.00 este mes.</p>
                     </div>
                 </div>
             </div>
         </section>
-        <!-- FIN SECCIÓN DÉFICIT / SUPERÁVIT -->
+        <!-- FIN: SECCIÓN DÉFICIT / SUPERÁVIT -->
 
-        <!-- INICIO REGISTRO DE TRANSACCIONES (FOTO 1) -->
+        <!-- INICIO: GRÁFICOS -->
+        <section class="charts-grid">
+            <div class="card">
+                <h2 class="section-title"><i class="fas fa-chart-pie"></i> Distribución de Gastos</h2>
+                <div id="chart-pie" style="height: 300px;"></div>
+            </div>
+            <div class="card">
+                <h2 class="section-title"><i class="fas fa-chart-line"></i> Flujo Mensual</h2>
+                <div id="chart-line" style="height: 300px;"></div>
+            </div>
+        </section>
+        <!-- FIN: GRÁFICOS -->
+
+        <!-- INICIO: REGISTRO DE TRANSACCIONES -->
         <section class="card transactions-section">
             <div class="transactions-header">
                 <h2 class="section-title"><i class="fas fa-list"></i> Registro de Transacciones</h2>
                 <div class="action-buttons">
-                    <button class="btn btn-ingreso"><i class="fas fa-plus"></i> Ingreso</button>
-                    <button class="btn btn-gasto"><i class="fas fa-minus"></i> Gasto</button>
-                    <button class="btn btn-pago"><i class="fas fa-money-bill"></i> Pago</button>
-                    <button class="btn btn-deuda"><i class="fas fa-file-invoice"></i> Registrar Deuda</button>
+                    <button class="btn btn-ingreso" onclick="openModal('modal-ingreso')"><i class="fas fa-plus"></i> Ingreso</button>
+                    <button class="btn btn-gasto" onclick="openModal('modal-gasto')"><i class="fas fa-minus"></i> Gasto</button>
+                    <button class="btn btn-pago" onclick="openModal('modal-pago')"><i class="fas fa-money-bill"></i> Pago</button>
+                    <button class="btn btn-deuda" onclick="openModal('modal-deuda')"><i class="fas fa-file-invoice"></i> Registrar Deuda</button>
                 </div>
             </div>
             
@@ -128,32 +149,219 @@
                         </tr>
                     </thead>
                     <tbody id="transactions-body">
-                        <!-- Los datos se inyectarán con JavaScript -->
+                        <!-- Inyectado por JS -->
                     </tbody>
                 </table>
             </div>
-
-            <!-- PAGINACIÓN (FOTO 1 - PARTE INFERIOR) -->
-            <div class="pagination">
-                <button class="page-btn" disabled>&laquo; Anterior</button>
-                <button class="page-btn active">1</button>
-                <button class="page-btn">2</button>
-                <button class="page-btn">3</button>
-                <button class="page-btn">...</button>
-                <button class="page-btn">17</button>
-                <button class="page-btn">18</button>
-                <button class="page-btn">19</button>
-                <button class="page-btn">20</button>
-                <button class="page-btn">Siguiente &raquo;</button>
-            </div>
-            <!-- FIN PAGINACIÓN -->
         </section>
-        <!-- FIN REGISTRO DE TRANSACCIONES -->
+        <!-- FIN: REGISTRO DE TRANSACCIONES -->
 
+        <!-- INICIO: CONTROL DE DEUDAS -->
+        <section class="card transactions-section">
+            <div class="transactions-header">
+                <h2 class="section-title"><i class="fas fa-hand-holding-usd"></i> Control de Deudas</h2>
+            </div>
+            <div class="table-responsive">
+                <table class="transactions-table">
+                    <thead>
+                        <tr>
+                            <th>FECHA</th>
+                            <th>TIPO</th>
+                            <th>DESCRIPCIÓN</th>
+                            <th>MONTO ORIGINAL</th>
+                            <th>SALDO ACTUAL</th>
+                            <th>PAGO MENSUAL</th>
+                            <th>TASA %</th>
+                            <th>ESTADO</th>
+                            <th>ACCIONES</th>
+                        </tr>
+                    </thead>
+                    <tbody id="debts-body">
+                        <!-- Inyectado por JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <!-- FIN: CONTROL DE DEUDAS -->
     </main>
 
-    <script src="app.js"></script>
-    <script src="contabilidad.js"></script>
-    <script src="charts.js"></script>
+    <!-- =========================================
+         INICIO: MODALES
+         ========================================= -->
+    
+    <!-- Modal Ingreso -->
+    <div id="modal-ingreso" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-arrow-up text-green"></i> Registrar Ingreso</h3>
+                <button class="close-btn" onclick="closeModal('modal-ingreso')">&times;</button>
+            </div>
+            <form id="form-ingreso">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Fecha</label>
+                        <input type="date" id="ingreso-fecha" required class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Categoría</label>
+                        <select id="ingreso-categoria" required class="form-control">
+                            <option value="">Seleccionar...</option>
+                            <option value="Salario">💼 Salario</option>
+                            <option value="Nómina">💼 Nómina (Sueldo Base)</option>
+                            <option value="Ingresos por inversiones">📈 Ingresos por inversiones</option>
+                            <option value="Trabajo freelance">💻 Trabajo freelance</option>
+                            <option value="Ventas">🏷️ Ventas</option>
+                            <option value="Dividendos">💎 Dividendos</option>
+                            <option value="Otros ingresos">💰 Otros ingresos</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Descripción</label>
+                    <input type="text" id="ingreso-desc" placeholder="Descripción del ingreso..." class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Monto (MXN)</label>
+                    <input type="number" id="ingreso-monto" step="0.01" required class="form-control">
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-ingreso">Guardar Ingreso</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Gasto -->
+    <div id="modal-gasto" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-arrow-down text-red"></i> Registrar Gasto</h3>
+                <button class="close-btn" onclick="closeModal('modal-gasto')">&times;</button>
+            </div>
+            <form id="form-gasto">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Fecha</label>
+                        <input type="date" id="gasto-fecha" required class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Categoría</label>
+                        <select id="gasto-categoria" required class="form-control">
+                            <option value="">Seleccionar...</option>
+                            <option value="Vivienda">🏠 Vivienda</option>
+                            <option value="Alimentación">🍔 Alimentación</option>
+                            <option value="Transporte">🚗 Transporte</option>
+                            <option value="Salud">🏥 Salud</option>
+                            <option value="Educación">📚 Educación</option>
+                            <option value="Entretenimiento">🎮 Entretenimiento</option>
+                            <option value="Servicios (luz, agua, etc.)">⚡ Servicios</option>
+                            <option value="Pago de deudas">💳 Pago de deudas</option>
+                            <option value="Gastos variables">💸 Gastos variables</option>
+                            <option value="Gastos Prescindibles">🛍️ Gastos Prescindibles</option>
+                            <option value="Otros gastos">📦 Otros gastos</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Descripción</label>
+                    <input type="text" id="gasto-desc" placeholder="Descripción del gasto..." class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Monto (MXN)</label>
+                    <input type="number" id="gasto-monto" step="0.01" required class="form-control">
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-gasto">Guardar Gasto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Deuda -->
+    <div id="modal-deuda" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-file-invoice"></i> Registrar Nueva Deuda</h3>
+                <button class="close-btn" onclick="closeModal('modal-deuda')">&times;</button>
+            </div>
+            <form id="form-deuda">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Fecha de Registro</label>
+                        <input type="date" id="deuda-fecha" required class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Tipo de Deuda</label>
+                        <select id="deuda-tipo" required class="form-control">
+                            <option value="">Seleccionar...</option>
+                            <option value="Tarjeta de Crédito">💳 Tarjeta de Crédito</option>
+                            <option value="Préstamo Bancario">🏦 Préstamo Bancario</option>
+                            <option value="Crédito Personal">👤 Crédito Personal</option>
+                            <option value="Hipoteca">🏠 Hipoteca</option>
+                            <option value="Crédito Automotriz">🚗 Crédito Automotriz</option>
+                            <option value="Préstamo Familiar">👨‍👩‍👧 Préstamo Familiar</option>
+                            <option value="Otros">📄 Otros</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Descripción</label>
+                    <input type="text" id="deuda-desc" placeholder="Ej: Tarjeta Banamex, Préstamo auto..." required class="form-control">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Monto Total de la Deuda</label>
+                        <input type="number" id="deuda-monto" step="0.01" required class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Plazo (meses)</label>
+                        <input type="number" id="deuda-plazo" required class="form-control">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Tasa de Interés Anual (%)</label>
+                        <input type="number" id="deuda-tasa" step="0.01" required class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Pago Mensual</label>
+                        <input type="number" id="deuda-pago" step="0.01" required class="form-control">
+                    </div>
+                </div>
+                <div class="detail-box bg-light-blue" style="margin-top: 15px;">
+                    <p><strong>Resumen de la Deuda</strong></p>
+                    <p>Monto total: <span id="res-monto">$0.00</span></p>
+                    <p>Plazo: <span id="res-plazo">0 meses</span></p>
+                    <p>Pago mensual: <span id="res-pago">$0.00</span></p>
+                    <p>Total a pagar: <span id="res-total">$0.00</span></p>
+                    <p>Intereses totales: <span id="res-intereses">$0.00</span></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-deuda">Registrar Deuda</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Alerta Genérica -->
+    <div id="modal-alert" class="modal-overlay">
+        <div class="modal-content" style="max-width: 400px; text-align: center;">
+            <div class="modal-header" style="justify-content: center; border: none;">
+                <h3 id="alert-title">Notificación</h3>
+            </div>
+            <p id="alert-text" style="margin: 20px 0; font-size: 16px;">Mensaje de alerta.</p>
+            <div class="modal-footer" style="justify-content: center;">
+                <button class="btn btn-ingreso" onclick="closeModal('modal-alert')">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================
+         FIN: MODALES
+         ========================================= -->
+
+    <script src="js/app.js"></script>
+    <script src="js/contabilidad.js"></script>
+    <script src="js/charts.js"></script>
 </body>
 </html>
