@@ -1,1 +1,331 @@
+/* =========================================
+   INICIO: VARIABLES Y RESETEO GLOBAL
+   ========================================= */
+:root {
+    --primary-blue: #3b82f6;
+    --primary-blue-dark: #2563eb;
+    --danger-red: #ef4444;
+    --warning-orange: #f59e0b;
+    --success-green: #10b981;
+    --bg-body: #f3f4f6;
+    --bg-card: #ffffff;
+    --text-dark: #1f2937;
+    --text-muted: #6b7280;
+    --border-color: #e5e7eb;
+    --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
 
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-family);
+    background-color: var(--bg-body);
+    color: var(--text-dark);
+}
+/* =========================================
+   FIN: VARIABLES Y RESETEO GLOBAL
+   ========================================= */
+
+/* =========================================
+   INICIO: BARRA DE NAVEGACIÓN (TABS)
+   ========================================= */
+.top-nav {
+    background: var(--bg-card);
+    padding: 15px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    margin-bottom: 20px;
+}
+
+.nav-item {
+    text-decoration: none;
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 14px;
+    padding-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: color 0.3s ease;
+}
+
+.nav-item:hover {
+    color: var(--primary-blue);
+}
+
+.nav-item.active {
+    color: var(--primary-blue);
+    border-bottom: 2px solid var(--primary-blue);
+}
+/* =========================================
+   FIN: BARRA DE NAVEGACIÓN
+   ========================================= */
+
+/* =========================================
+   INICIO: CONTENEDOR Y TARJETAS DE RESUMEN
+   ========================================= */
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.summary-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+}
+
+.card {
+    background: var(--bg-card);
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.card-border-blue {
+    border-left: 4px solid var(--primary-blue);
+}
+
+.card-title {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+}
+
+.card-value {
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.text-blue { color: var(--primary-blue); }
+.text-red { color: var(--danger-red); }
+/* =========================================
+   FIN: CONTENEDOR Y TARJETAS DE RESUMEN
+   ========================================= */
+
+/* =========================================
+   INICIO: SECCIÓN SUPERÁVIT
+   ========================================= */
+.superavit-section {
+    border-top: 3px solid #e5e7eb;
+}
+
+.section-title {
+    font-size: 18px;
+    margin-bottom: 20px;
+    color: var(--primary-blue-dark);
+}
+
+.superavit-content {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 20px;
+}
+
+.superavit-controls select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    margin-top: 10px;
+    margin-bottom: 30px;
+}
+
+.superavit-result {
+    text-align: center;
+}
+
+.badge-green {
+    background: #d1fae5;
+    color: #065f46;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.detail-box {
+    background: var(--bg-body);
+    padding: 15px;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.bg-light-blue {
+    background: #eff6ff;
+    margin-bottom: 15px;
+    border-left: 4px solid var(--primary-blue);
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.alert-box {
+    padding: 15px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.bg-light-green {
+    background: #ecfdf5;
+    border-left: 4px solid var(--success-green);
+}
+/* =========================================
+   FIN: SECCIÓN SUPERÁVIT
+   ========================================= */
+
+/* =========================================
+   INICIO: TABLA DE TRANSACCIONES
+   ========================================= */
+.transactions-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 20px;
+    color: white;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.btn-ingreso { background: #06b6d4; }
+.btn-gasto { background: #ef4444; }
+.btn-pago { background: #f59e0b; }
+.btn-deuda { background: #6366f1; }
+
+.table-responsive {
+    overflow-x: auto;
+}
+
+.transactions-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.transactions-table th {
+    background: var(--primary-blue);
+    color: white;
+    padding: 12px;
+    text-align: left;
+}
+
+.transactions-table td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+/* Estilos de los Badges de Tipo */
+.badge-ingreso {
+    background: #cffafe;
+    color: #0e7490;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-weight: bold;
+    font-size: 11px;
+}
+
+.badge-gasto {
+    background: #fee2e2;
+    color: #b91c1c;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-weight: bold;
+    font-size: 11px;
+}
+
+/* Acciones de la tabla (Botones Editar/Borrar) */
+.action-icon {
+    padding: 6px;
+    border-radius: 50%;
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-size: 12px;
+    margin-right: 5px;
+}
+
+.btn-edit { background: var(--primary-blue); }
+.btn-delete { background: var(--danger-red); }
+/* =========================================
+   FIN: TABLA DE TRANSACCIONES
+   ========================================= */
+
+/* =========================================
+   INICIO: PAGINACIÓN
+   ========================================= */
+.pagination {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+}
+
+.page-btn {
+    padding: 8px 12px;
+    border: 1px solid var(--border-color);
+    background: white;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.page-btn.active {
+    background: var(--primary-blue);
+    color: white;
+    border-color: var(--primary-blue);
+}
+/* =========================================
+   FIN: PAGINACIÓN
+   ========================================= */
+
+/* =========================================
+   INICIO: MEDIA QUERIES (RESPONSIVO)
+   ========================================= */
+@media (max-width: 768px) {
+    .superavit-content {
+        grid-template-columns: 1fr;
+    }
+    .transactions-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+/* =========================================
+   FIN: MEDIA QUERIES
+   ========================================= */
