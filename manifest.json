@@ -1,0 +1,16 @@
+{
+  "name": "Mi Finanza - Control Total",
+  "short_name": "MiFinanza",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f3f4f6",
+  "theme_color": "#3b82f6",
+  "description": "Gestión de finanzas personales, inversiones y contabilidad",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2620/2620048.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
