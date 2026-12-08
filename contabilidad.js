@@ -1,13 +1,13 @@
 // =========================================
 // INICIO: CONFIGURACIÓN Y VARIABLES GLOBALES
 // =========================================
-// Reemplaza esta URL con la de tu implementación de Google Apps Script
 const GOOGLE_SHEETS_URL = '1GrcI-CystRDaOjw_FKwsbPIbYk-DN550SMwvxUs2zCc'; 
 
-// Variable global para el estado de privacidad (se usa también en app.js)
-let isPrivacyMode = false;
+// Usamos un objeto global para evitar conflictos de nombres entre archivos
+window.AppState = {
+    isPrivacyMode: false
+};
 
-// Funciones de utilidad para manejo de dinero y almacenamiento
 function formatMoney(amount) {
     return amount.toLocaleString('es-MX', { style: 'currency', currency: 'MXN' });
 }
@@ -27,21 +27,15 @@ function saveTransacciones(data) {
 // INICIO: CARGA DE DATOS DESDE GOOGLE SHEETS
 // =========================================
 async function cargarDatosDesdeGoogleSheets() {
-    // Si no has puesto la URL, no intentes cargar
-    if (GOOGLE_SHEETS_URL === 'TU_URL_DE_APPS_SCRIPT') {
-        console.warn("Google Sheets URL no configurada. Usando datos locales.");
-        return;
-    }
+    if (GOOGLE_SHEETS_URL === 'TU_URL_DE_APPS_SCRIPT') return;
 
     try {
         const response = await fetch(GOOGLE_SHEETS_URL);
         const data = await response.json();
         
         if (data && data.length > 0) {
-            // Estructura esperada de tu Google Sheet:
-            // [0] Fecha (YYYY-MM-DD), [1] Tipo (INGRESO/GASTO), [2] Categoría, [3] Descripción, [4] Monto
             const transaccionesFormateadas = data.map((row, index) => ({
-                id: Date.now() + index, // ID único basado en tiempo e índice
+                id: Date.now() + index,
                 fecha: row[0], 
                 tipo: row[1].toUpperCase().trim(), 
                 categoria: row[2], 
@@ -49,19 +43,14 @@ async function cargarDatosDesdeGoogleSheets() {
                 monto: parseFloat(row[4]) || 0
             }));
             
-            // Guardar en localStorage para persistencia offline
             saveTransacciones(transaccionesFormateadas);
-            
-            // Refrescar la interfaz
             renderTransactions();
             updateSummary();
             if (typeof updateCharts === 'function') updateCharts();
-            
             showAlert('Éxito', 'Datos sincronizados desde Google Sheets.', 'success');
         }
     } catch (error) {
         console.error("Error cargando Google Sheets:", error);
-        showAlert('Error', 'No se pudo conectar a Google Sheets. Verifica tu URL.', 'error');
     }
 }
 // =========================================
@@ -69,7 +58,7 @@ async function cargarDatosDesdeGoogleSheets() {
 // =========================================
 
 // =========================================
-// INICIO: RENDERIZAR TABLA DE TRANSACCIONES
+// INICIO: RENDERIZAR TABLA
 // =========================================
 function renderTransactions() {
     const tbody = document.getElementById('transactions-body');
@@ -81,7 +70,6 @@ function renderTransactions() {
         return;
     }
 
-    // Ordenar por fecha descendente (más reciente primero)
     data.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
 
     data.forEach((tx) => {
@@ -104,8 +92,7 @@ function renderTransactions() {
         tbody.appendChild(tr);
     });
     
-    // Re-aplicar modo privacidad si está activo al renderizar
-    if (isPrivacyMode) {
+    if (window.AppState.isPrivacyMode) {
         document.querySelectorAll('.money-value').forEach(el => {
             if (!el.dataset.realValue) el.dataset.realValue = el.innerText;
             el.innerText = '***';
@@ -117,7 +104,7 @@ function renderTransactions() {
 // =========================================
 
 // =========================================
-// INICIO: ACTUALIZAR TARJETAS DE RESUMEN Y LÓGICA DE SUPERÁVIT
+// INICIO: ACTUALIZAR RESUMEN Y SUPERÁVIT
 // =========================================
 function updateSummary() {
     const data = getTransacciones();
@@ -127,7 +114,6 @@ function updateSummary() {
     let gastosEsenciales = 0;
     let gastosPrescindibles = 0;
 
-    // Categorías que consideramos esenciales para el cálculo del semáforo
     const catEsenciales = ['Vivienda', 'Alimentación', 'Transporte', 'Salud', 'Educación', 'Servicios (luz, agua, etc.)', 'Pago de deudas'];
 
     data.forEach(tx => {
@@ -135,43 +121,33 @@ function updateSummary() {
             totalIngresos += tx.monto;
         } else if (tx.tipo === 'GASTO') {
             totalGastos += tx.monto;
-            
-            // Clasificación
-            if (catEsenciales.includes(tx.categoria)) {
-                gastosEsenciales += tx.monto;
-            } else {
-                gastosPrescindibles += tx.monto;
-            }
+            if (catEsenciales.includes(tx.categoria)) gastosEsenciales += tx.monto;
+            else gastosPrescindibles += tx.monto;
 
-            if (tx.categoria === 'Gastos variables' || tx.categoria === 'Entretenimiento') {
-                totalGastosVariables += tx.monto;
-            }
+            if (tx.categoria === 'Gastos variables' || tx.categoria === 'Entretenimiento') totalGastosVariables += tx.monto;
         }
     });
 
     const balanceNeto = totalIngresos - totalGastos;
 
-    // 1. Actualizar Tarjetas Superiores
     const cards = document.querySelectorAll('.summary-cards .money-value');
     cards[0].innerText = formatMoney(totalIngresos);
     cards[1].innerText = formatMoney(totalGastos);
     cards[2].innerText = formatMoney(totalGastosVariables);
-    cards[3].innerText = formatMoney(0); // Deuda Total (se actualizará luego)
-    cards[4].innerText = formatMoney(balanceNeto); // Efectivo disponible
-    cards[5].innerText = formatMoney(balanceNeto); // Balance Neto
+    cards[3].innerText = formatMoney(0); 
+    cards[4].innerText = formatMoney(balanceNeto); 
+    cards[5].innerText = formatMoney(balanceNeto); 
 
-    // 2. Actualizar Sección Déficit/Superávit
     const superavitElements = document.querySelectorAll('.superavit-section .money-value');
     if(superavitElements.length >= 6) {
-        superavitElements[0].innerText = formatMoney(balanceNeto); // Superávit Mensual
-        superavitElements[1].innerText = formatMoney(0); // Saldo anterior (simplificado)
+        superavitElements[0].innerText = formatMoney(balanceNeto); 
+        superavitElements[1].innerText = formatMoney(0); 
         superavitElements[2].innerText = formatMoney(totalIngresos);
         superavitElements[3].innerText = formatMoney(totalGastos);
         superavitElements[4].innerText = formatMoney(gastosEsenciales);
         superavitElements[5].innerText = formatMoney(gastosPrescindibles);
     }
 
-    // 3. Lógica de Estado y Alerta (CORREGIDA)
     const badgeStatus = document.getElementById('badge-status');
     const alertMsg = document.getElementById('alert-msg');
 
@@ -183,7 +159,6 @@ function updateSummary() {
         alertMsg.style.borderLeft = '4px solid var(--success-green)';
         alertMsg.innerHTML = `<p>🔥 Buen trabajo. Tienes un superávit de <span class="money-value">${formatMoney(balanceNeto)}</span> este mes.</p>`;
     } else {
-        // Si el balance es negativo o cero, cambiamos a estado de déficit
         badgeStatus.innerText = '⚠️ EN DÉFICIT';
         badgeStatus.className = 'badge';
         badgeStatus.style.background = '#fee2e2';
@@ -195,8 +170,7 @@ function updateSummary() {
         alertMsg.innerHTML = `<p>⚠️ Alerta. Tienes un déficit de <span class="money-value">${formatMoney(Math.abs(balanceNeto))}</span> este mes.</p>`;
     }
 
-    // 4. Re-aplicar privacidad
-    if (isPrivacyMode) {
+    if (window.AppState.isPrivacyMode) {
         document.querySelectorAll('.money-value').forEach(el => {
             if (!el.dataset.realValue) el.dataset.realValue = el.innerText;
             el.innerText = '***';
@@ -204,15 +178,14 @@ function updateSummary() {
     }
 }
 // =========================================
-// FIN: ACTUALIZAR TARJETAS
+// FIN: ACTUALIZAR RESUMEN
 // =========================================
 
 // =========================================
-// INICIO: MANEJO DE FORMULARIOS (INGRESO Y GASTO)
+// INICIO: MANEJO DE FORMULARIOS
 // =========================================
 document.getElementById('form-ingreso').addEventListener('submit', (e) => {
     e.preventDefault();
-    
     const fecha = document.getElementById('ingreso-fecha').value;
     const categoria = document.getElementById('ingreso-categoria').value;
     const descripcion = document.getElementById('ingreso-desc').value;
@@ -223,33 +196,23 @@ document.getElementById('form-ingreso').addEventListener('submit', (e) => {
         return;
     }
 
-    const nuevaTx = {
-        id: Date.now(),
-        fecha: fecha,
-        tipo: 'INGRESO',
-        categoria: categoria,
-        descripcion: descripcion,
-        monto: monto
-    };
-
+    const nuevaTx = { id: Date.now(), fecha, tipo: 'INGRESO', categoria, descripcion, monto };
     const data = getTransacciones();
     data.push(nuevaTx);
     saveTransacciones(data);
     
     renderTransactions();
     updateSummary();
-    if (typeof updateCharts === 'function') updateCharts(); // Actualiza gráficos
+    if (typeof updateCharts === 'function') updateCharts();
     
     closeModal('modal-ingreso');
     showAlert('Éxito', 'Ingreso registrado correctamente.', 'success');
-    e.target.reset(); // Limpiar formulario
-    // Restaurar fecha de hoy
+    e.target.reset();
     document.getElementById('ingreso-fecha').value = new Date().toISOString().split('T')[0];
 });
 
 document.getElementById('form-gasto').addEventListener('submit', (e) => {
     e.preventDefault();
-    
     const fecha = document.getElementById('gasto-fecha').value;
     const categoria = document.getElementById('gasto-categoria').value;
     const descripcion = document.getElementById('gasto-desc').value;
@@ -260,15 +223,7 @@ document.getElementById('form-gasto').addEventListener('submit', (e) => {
         return;
     }
 
-    const nuevaTx = {
-        id: Date.now(),
-        fecha: fecha,
-        tipo: 'GASTO',
-        categoria: categoria,
-        descripcion: descripcion,
-        monto: monto
-    };
-
+    const nuevaTx = { id: Date.now(), fecha, tipo: 'GASTO', categoria, descripcion, monto };
     const data = getTransacciones();
     data.push(nuevaTx);
     saveTransacciones(data);
@@ -287,7 +242,7 @@ document.getElementById('form-gasto').addEventListener('submit', (e) => {
 // =========================================
 
 // =========================================
-// INICIO: ELIMINAR Y EDITAR TRANSACCIÓN
+// INICIO: ELIMINAR
 // =========================================
 function deleteTransaction(id) {
     if (confirm('¿Estás seguro de eliminar esta transacción?')) {
@@ -307,28 +262,20 @@ function editTransaction(id) {
     showAlert('Info', 'La función de edición estará disponible próximamente.', 'success');
 }
 // =========================================
-// FIN: ELIMINAR Y EDITAR TRANSACCIÓN
+// FIN: ELIMINAR
 // =========================================
 
 // =========================================
-// INICIO: INICIALIZACIÓN Y FECHAS POR DEFECTO
+// INICIO: INICIALIZACIÓN
 // =========================================
 document.addEventListener('DOMContentLoaded', () => {
-    // Poner fecha de hoy en los modales
     const today = new Date().toISOString().split('T')[0];
-    const inputIngresoFecha = document.getElementById('ingreso-fecha');
-    const inputGastoFecha = document.getElementById('gasto-fecha');
-    const inputDeudaFecha = document.getElementById('deuda-fecha');
+    if(document.getElementById('ingreso-fecha')) document.getElementById('ingreso-fecha').value = today;
+    if(document.getElementById('gasto-fecha')) document.getElementById('gasto-fecha').value = today;
+    if(document.getElementById('deuda-fecha')) document.getElementById('deuda-fecha').value = today;
 
-    if(inputIngresoFecha) inputIngresoFecha.value = today;
-    if(inputGastoFecha) inputGastoFecha.value = today;
-    if(inputDeudaFecha) inputDeudaFecha.value = today;
-
-    // Renderizar datos iniciales (locales)
     renderTransactions();
     updateSummary();
-    
-    // Intentar sincronizar con Google Sheets en segundo plano
     cargarDatosDesdeGoogleSheets();
 });
 // =========================================
